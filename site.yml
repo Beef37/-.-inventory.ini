@@ -5,9 +5,24 @@
   vars:
     app_name: "myapp"
     root_dir: "/var/www/myapp"
-    nginx_port: 8081
+    nginx_port: 8082
 
   tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      tags: package
+
+    - name: Ensure Nginx is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+      tags: package
+
     - name: Create site root directory
       ansible.builtin.file:
         path: "{{ root_dir }}"
@@ -15,6 +30,7 @@
         owner: www-data
         group: www-data
         mode: "0755"
+      tags: config
 
     - name: Deploy index page
       ansible.builtin.template:
@@ -23,6 +39,7 @@
         owner: www-data
         group: www-data
         mode: "0644"
+      tags: config
 
     - name: Deploy Nginx site config
       ansible.builtin.template:
@@ -32,6 +49,7 @@
         group: root
         mode: "0644"
       notify: Reload nginx config
+      tags: config
 
     - name: Enable site config
       ansible.builtin.file:
@@ -39,23 +57,13 @@
         dest: /etc/nginx/sites-enabled/{{ app_name }}.conf
         state: link
         force: true
+      tags: config
 
-    - name: Remove default site (optional)
+    - name: Remove default site
       ansible.builtin.file:
         path: /etc/nginx/sites-enabled/default
         state: absent
-
-    - name: Reload Nginx configuration
-      ansible.builtin.service:
-        name: nginx
-        state: reloaded
-
-    - name: Flush handlers before debug
-      ansible.builtin.meta: flush_handlers
-
-    - name: Debug message after handlers
-      ansible.builtin.debug:
-        msg: "Handlers have been flushed"
+      tags: config
 
   handlers:
     - name: Reload nginx config

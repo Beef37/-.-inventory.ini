@@ -31,6 +31,7 @@
         owner: root
         group: root
         mode: "0644"
+      notify: Reload nginx config
 
     - name: Enable site config
       ansible.builtin.file:
@@ -55,3 +56,9 @@
     - name: Debug message after handlers
       ansible.builtin.debug:
         msg: "Handlers have been flushed"
+
+  handlers:
+    - name: Reload nginx config
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

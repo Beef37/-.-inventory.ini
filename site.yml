@@ -5,7 +5,7 @@
   vars:
     app_name: "myapp"
     root_dir: "/var/www/myapp"
-    nginx_port: 8080
+    nginx_port: 8081
 
   tasks:
     - name: Create site root directory
@@ -48,3 +48,10 @@
       ansible.builtin.service:
         name: nginx
         state: reloaded
+
+    - name: Flush handlers before debug
+      ansible.builtin.meta: flush_handlers
+
+    - name: Debug message after handlers
+      ansible.builtin.debug:
+        msg: "Handlers have been flushed"

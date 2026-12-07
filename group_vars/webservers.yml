@@ -1,0 +1,3 @@
+root_dir: /var/www/myapp
+app_name: myapp
+nginx_port: 80

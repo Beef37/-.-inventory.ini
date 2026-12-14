@@ -1,0 +1,43 @@
+- name: Configure developer accounts
+  hosts: web1
+  become: true
+  gather_facts: false
+
+  vars:
+    users:
+      - name: jaime
+        email: jaime@example.org
+        shell: /bin/bash
+
+      - name: sansa
+        email: sansa@example.org
+        shell: /bin/bash
+
+      - name: robert
+        email: robert@example.org
+        shell: /bin/bash
+
+  tasks:
+    - name: Install Git
+      ansible.builtin.apt:
+        name: git
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create developer accounts
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        shell: "{{ item.shell }}"
+        home: "/home/{{ item.name }}"
+        create_home: true
+        state: present
+      loop: "{{ users }}"
+
+    - name: Configure Git for developers
+      ansible.builtin.template:
+        src: templates/gitconfig.j2
+        dest: "/home/{{ item.name }}/.gitconfig"
+        owner: "{{ item.name }}"
+        mode: "0644"
+      loop: "{{ users }}"

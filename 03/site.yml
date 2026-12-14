@@ -1,0 +1,60 @@
+- name: Configure Nginx using tags
+  hosts: web1
+  become: true
+
+  vars:
+    app_name: "myapp"
+    root_dir: "/var/www/myapp"
+    nginx_port: 8082
+
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      tags: package
+
+    - name: Ensure Nginx is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+      tags: package
+
+    - name: Create site root directory
+      ansible.builtin.file:
+        path: "{{ root_dir }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
+      tags: config
+
+    - name: Deploy index page
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "{{ root_dir }}/index.html"
+        owner: www-data
+        group: www-data
+        mode: "0644"
+      tags: config
+
+    - name: Deploy Nginx config
+      ansible.builtin.template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+        owner: root
+        group: root
+        mode: "0644"
+        backup: true
+        validate: /usr/sbin/nginx -t -c %s
+      notify: Reload nginx config
+      tags: config
+
+  handlers:
+    - name: Reload nginx config
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

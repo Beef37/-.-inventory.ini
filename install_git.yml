@@ -1,10 +1,28 @@
-- name: Install Git
-  hosts: webservers
-  become: true
+- name: Install Git on different Linux families
+  hosts: gitservers
+  gather_facts: true
+
+  vars:
+    show_details: false
 
   tasks:
-    - name: Install Git package
+    - name: Install Git on Debian family
+      become: true
       ansible.builtin.apt:
         name: git
         state: present
         update_cache: true
+        cache_valid_time: 3600
+      when: ansible_facts['os_family'] == 'Debian'
+
+    - name: Install Git on RedHat family
+      become: true
+      ansible.builtin.dnf:
+        name: git
+        state: present
+      when: ansible_facts['os_family'] == 'RedHat'
+
+    - name: Show Linux distribution
+      ansible.builtin.debug:
+        var: ansible_facts['distribution']
+      when: show_details | bool

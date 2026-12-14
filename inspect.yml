@@ -1,0 +1,11 @@
+- name: Inspect variable priority
+  hosts: webservers
+  gather_facts: false
+
+  vars:
+    nginx_port: 9000
+
+  tasks:
+    - name: Show nginx port
+      ansible.builtin.debug:
+        var: nginx_port
